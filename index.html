@@ -36,9 +36,9 @@ button:hover{filter:brightness(.96)}button.secondary{background:#e8edf0;color:#2
 .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:650}
 .table-wrap{overflow-x:auto}.month-link{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline;font-weight:650}
-.barline{display:grid;grid-template-columns:90px 1fr 130px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.track{height:9px;background:#edf0f2;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px}
+.barline{display:grid;grid-template-columns:90px 1fr 130px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.channel-pick{background:#e8edf0;color:#25333d;padding:7px 10px;text-align:left;width:100%}.channel-pick.active{background:var(--accent);color:#fff}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.channel-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mini-stat{background:#f6f8f9;border-radius:10px;padding:12px}.mini-stat span{display:block;color:var(--muted);font-size:12px}.mini-stat strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}.track{height:9px;background:#edf0f2;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.status{font-size:12px;color:var(--muted);margin-top:8px}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:850px){.grid,.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{font-size:14px;padding-bottom:env(safe-area-inset-bottom)}
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;
   .tabs button{flex:0 0 auto;min-height:42px;padding:9px 13px}
   button{min-height:42px;padding:10px 12px}
   select,input{font-size:16px;min-height:44px;padding:10px 11px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid,.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .card{padding:13px;border-radius:12px;margin-bottom:11px}
   .metric{padding:12px;min-height:88px}
   .metric .label{font-size:11px;line-height:1.3}
@@ -68,6 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;
   .field label{font-size:13px;margin-bottom:5px}
   .row{gap:8px;font-size:13px}
   .barline{grid-template-columns:48px minmax(35px,1fr) minmax(88px,auto);gap:7px;font-size:11px}
+  .channel-detail{grid-template-columns:1fr 1fr}.channel-detail .mini-stat:last-child{grid-column:1 / -1}
   .barline strong{overflow-wrap:anywhere}
   .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{min-width:760px;font-size:12px}
@@ -104,6 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;
     <button data-tab="dashboard" class="active">Dashboard</button>
     <button data-tab="entry">Zadávání</button>
     <button data-tab="report">Přehled</button>
+    <button data-tab="marketing">Marketing</button>
     <button data-tab="settings">Nastavení</button>
   </div>
   <section id="dashboard">
@@ -134,6 +136,22 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;
     <div class="card"><h2 class="section-title">Měsíční výsledky – <span class="yearLabel"></span></h2><div class="table-wrap"><table><thead><tr><th>Měsíc</th><th>Kusy</th><th>Obrat</th><th>Hrubý zisk</th><th>Marketing</th><th>Logistika</th><th>Bankovní náklad</th><th>Čistý zisk</th></tr></thead><tbody id="reportBody"></tbody><tfoot id="reportFoot"></tfoot></table></div></div>
     <div class="card"><h2 class="section-title">Kumulativní přehled</h2><div id="lifetimeBreakdown"></div></div>
   </section>
+  <section id="marketing" class="hidden">
+    <div class="stats-grid">
+      <div class="card metric"><div class="label">Marketing za rok <span class="yearLabel"></span></div><div class="value" id="mkYearTotal">0 Kč</div></div>
+      <div class="card metric"><div class="label">Marketing celkem za všechny roky</div><div class="value" id="mkLifeTotal">0 Kč</div></div>
+      <div class="card metric"><div class="label">Nejvyšší kanál za vybraný rok</div><div class="value" id="mkTopChannel">—</div></div>
+      <div class="card metric"><div class="label">Aktivní kanály za vybraný rok</div><div class="value" id="mkActiveChannels">0 / 13</div></div>
+    </div>
+    <div class="card"><h2 class="section-title">Náklady podle marketingového kanálu – <span class="yearLabel"></span></h2><p class="muted">Kliknutím na kanál zobrazíš jeho detail po měsících a letech.</p><div id="marketingBars"></div></div>
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:12px"><h2 class="section-title" style="margin:0">Detail marketingového kanálu</h2><select id="marketingChannelSelect" style="width:auto;min-width:170px"></select></div>
+      <div class="channel-detail" id="channelStats"></div>
+      <h3 class="section-title" style="margin-top:18px">Vývoj po měsících – <span class="yearLabel"></span></h3>
+      <div id="channelMonthBars"></div>
+    </div>
+    <div class="card"><h2 class="section-title">Historie vybraného kanálu</h2><div class="table-wrap"><table><thead><tr><th>Rok</th><th>Náklady</th><th>Podíl na marketingu</th><th>Průměr za měsíc</th></tr></thead><tbody id="channelYearBody"></tbody></table></div></div>
+  </section>
   <section id="settings" class="hidden">
     <div class="card"><h2 class="section-title">Nastavení nákladů</h2><div class="form-grid"><div class="field"><label for="logistics">Logistika za kus (Kč bez DPH)</label><input id="logistics" type="number" min="0" step="0.01"></div><div class="field"><label for="loan">Bankovní náklad za měsíc (Kč)</label><input id="loan" type="number" min="0" step="0.01"></div></div><p class="muted">Výchozí hodnoty: logistika 50 Kč za každý prodaný kus a bankovní financování 2 700 Kč za měsíc. Bankovní částka se započítává za všech 12 měsíců každého evidovaného roku, i když v měsíci není prodej.</p></div>
     <div class="card"><h2 class="section-title">Data a zálohování</h2><p class="muted">Data se ukládají automaticky do úložiště této webové aplikace v prohlížeči. Exportuj pravidelně zálohu JSON, aby sis mohl data přenést nebo obnovit.</p><div class="actions"><button id="exportBtn2">Exportovat data</button><button id="resetBtn" class="danger">Vymazat všechna data</button></div><div class="status" id="saveStatus">Ukládání je aktivní.</div></div>
@@ -145,7 +163,7 @@ const CHANNELS=["Google CZ","Google SK","Google PL","Facebook CZ","Facebook SK",
 const KEY="marrko_economics_v1";
 const blankMonth=()=>({units:0,revenue:0,gross:0,marketing:Array(CHANNELS.length).fill(0)});
 const blankYear=y=>({year:y,months:MONTHS.map(blankMonth)});
-let state=loadState(), selectedYear=state.years[0].year, selectedMonth=0;
+let state=loadState(), selectedYear=state.years[0].year, selectedMonth=0, selectedChannel=0;
 function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.years)&&x.years.length){const s=normalize(x);if(!s.years.some(y=>y.year===2025))s.years.push(blankYear(2025));s.years.sort((a,b)=>a.year-b.year);return s}}catch(e){}const y=new Date().getFullYear();const years=[blankYear(2025)];if(y!==2025)years.push(blankYear(y));return {years,logistics:50,loan:2700}}
 function normalize(x){x.logistics=Number(x.logistics??50);x.loan=Number(x.loan??2700);x.years=x.years.map(y=>({year:Number(y.year),months:MONTHS.map((_,i)=>{let m=y.months?.[i]||blankMonth();return {units:Number(m.units)||0,revenue:Number(m.revenue)||0,gross:Number(m.gross)||0,marketing:CHANNELS.map((_,j)=>Number(m.marketing?.[j])||0)}})})).sort((a,b)=>a.year-b.year);return x}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));const s=document.getElementById("saveStatus");if(s)s.textContent="Uloženo automaticky · "+new Date().toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"})}
@@ -161,12 +179,29 @@ let max=Math.max(1,...yearData().months.map(m=>Math.abs(sum([m]).net)));document
 function renderEntry(){let m=current();["units","revenue","gross"].forEach(k=>document.getElementById(k).value=m[k]);document.getElementById("marketingFields").innerHTML=CHANNELS.map((c,i)=>`<div class="field"><label for="mk${i}">${c}</label><input id="mk${i}" type="number" min="0" step="0.01" value="${m.marketing[i]}"></div>`).join("");CHANNELS.forEach((_,i)=>document.getElementById("mk"+i).addEventListener("input",e=>{m.marketing[i]=Math.max(0,num(e.target.value));save();renderEntryTotals()}));renderEntryTotals()}
 function renderEntryTotals(){let m=current(),s=sum([m]);setText("entryMarketing",fmt(s.marketing));document.getElementById("monthBreakdown").innerHTML=[["Hrubý zisk",s.gross],["Marketing",-s.marketing],["Logistika",-s.logistics],["Bankovní financování",-state.loan]].map(([k,v])=>`<div class="row"><span>${k}</span><strong>${fmt(v)}</strong></div>`).join("");setText("monthNet",fmt(s.net));document.getElementById("monthHero").classList.toggle("negative",s.net<0);document.getElementById("monthNet").className="value "+cls(s.net)}
 function renderReport(){let ms=yearData().months,a=sum(ms);document.getElementById("reportBody").innerHTML=ms.map((m,i)=>{let s=sum([m]);return `<tr><td><button class="month-link" data-month="${i}">${MONTHS[i]}</button></td><td>${m.units.toLocaleString("cs-CZ")}</td><td>${fmt(m.revenue)}</td><td>${fmt(m.gross)}</td><td>${fmt(s.marketing)}</td><td>${fmt(s.logistics)}</td><td>${fmt(state.loan)}</td><td class="${cls(s.net)}"><strong>${fmt(s.net)}</strong></td></tr>`}).join("");document.querySelectorAll("[data-month]").forEach(b=>b.onclick=()=>{selectedMonth=Number(b.dataset.month);switchTab("entry")});document.getElementById("reportFoot").innerHTML=`<tr><th>CELKEM</th><th>${a.units.toLocaleString("cs-CZ")}</th><th>${fmt(a.revenue)}</th><th>${fmt(a.gross)}</th><th>${fmt(a.marketing)}</th><th>${fmt(a.logistics)}</th><th>${fmt(a.financing)}</th><th class="${cls(a.net)}">${fmt(a.net)}</th></tr>`;let life=sum(state.years.flatMap(y=>y.months));document.getElementById("lifetimeBreakdown").innerHTML=[["Prodané kusy",life.units.toLocaleString("cs-CZ")+" ks"],["Obrat bez DPH",fmt(life.revenue)],["Hrubý zisk",fmt(life.gross)],["Marketing",fmt(life.marketing)],["Logistika",fmt(life.logistics)],["Bankovní financování",fmt(life.financing)],["ČISTÝ ZISK ZA CELOU DOBU",fmt(life.net)]].map(([k,v],i)=>`<div class="row"><span>${k}</span><strong class="${i===6?cls(life.net):''}">${v}</strong></div>`).join("")}
+function renderMarketing(){
+  const yearMonths=yearData().months, allMonths=state.years.flatMap(y=>y.months);
+  const totals=CHANNELS.map((name,i)=>({name,index:i,year:yearMonths.reduce((a,m)=>a+m.marketing[i],0),life:allMonths.reduce((a,m)=>a+m.marketing[i],0)}));
+  const yearTotal=totals.reduce((a,x)=>a+x.year,0), lifeTotal=totals.reduce((a,x)=>a+x.life,0);
+  const top=[...totals].sort((a,b)=>b.year-a.year)[0];
+  setText("mkYearTotal",fmt(yearTotal));setText("mkLifeTotal",fmt(lifeTotal));setText("mkTopChannel",top&&top.year>0?top.name:"—");setText("mkActiveChannels",totals.filter(x=>x.year>0).length+" / "+CHANNELS.length);
+  const max=Math.max(1,...totals.map(x=>x.year));
+  document.getElementById("marketingBars").innerHTML=totals.slice().sort((a,b)=>b.year-a.year).map(x=>`<div class="barline"><button class="channel-pick ${selectedChannel===x.index?'active':''}" data-channel="${x.index}">${x.name}</button><div class="track"><div class="fill" style="width:${x.year/max*100}%;background:#176b52"></div></div><strong style="text-align:right">${fmt(x.year)}</strong></div>`).join("");
+  document.querySelectorAll("[data-channel]").forEach(b=>b.onclick=()=>{selectedChannel=Number(b.dataset.channel);document.getElementById("marketingChannelSelect").value=selectedChannel;renderMarketing()});
+  const sel=document.getElementById("marketingChannelSelect");sel.innerHTML=CHANNELS.map((c,i)=>`<option value="${i}">${c}</option>`).join("");sel.value=selectedChannel;
+  const ch=totals[selectedChannel], share=yearTotal?ch.year/yearTotal*100:0;
+  document.getElementById("channelStats").innerHTML=`<div class="mini-stat"><span>Náklady za ${selectedYear}</span><strong>${fmt(ch.year)}</strong></div><div class="mini-stat"><span>Kumulované náklady</span><strong>${fmt(ch.life)}</strong></div><div class="mini-stat"><span>Podíl na marketingu za rok</span><strong>${share.toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1})} %</strong></div>`;
+  const monthMax=Math.max(1,...yearMonths.map(m=>m.marketing[selectedChannel]));
+  document.getElementById("channelMonthBars").innerHTML=yearMonths.map((m,i)=>{const v=m.marketing[selectedChannel],w=v/monthMax*100;return `<div class="barline"><span>${MONTHS[i].slice(0,3)}</span><div class="track"><div class="fill" style="width:${w}%;background:#176b52"></div></div><strong style="text-align:right">${fmt(v)}</strong></div>`}).join("");
+  document.getElementById("channelYearBody").innerHTML=state.years.map(y=>{const amount=y.months.reduce((a,m)=>a+m.marketing[selectedChannel],0),total=y.months.reduce((a,m)=>a+m.marketing.reduce((p,v)=>p+v,0),0),pct=total?amount/total*100:0;return `<tr><td>${y.year}</td><td>${fmt(amount)}</td><td>${pct.toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1})} %</td><td>${fmt(amount/12)}</td></tr>`}).join("");
+}
 function renderSettings(){document.getElementById("logistics").value=state.logistics;document.getElementById("loan").value=state.loan}
-function render(){renderYearSelect();renderMonthSelect();renderDashboard();renderEntry();renderReport();renderSettings()}
-function switchTab(tab){document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==tab));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="entry")renderEntry();if(tab==="report")renderReport()}
+function render(){renderYearSelect();renderMonthSelect();renderDashboard();renderEntry();renderReport();renderMarketing();renderSettings()}
+function switchTab(tab){document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==tab));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="entry")renderEntry();if(tab==="report")renderReport();if(tab==="marketing")renderMarketing()}
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 document.getElementById("yearSelect").addEventListener("change",e=>{selectedYear=Number(e.target.value);selectedMonth=0;render()});
 document.getElementById("monthSelect").addEventListener("change",e=>{selectedMonth=Number(e.target.value);renderEntry()});
+document.getElementById("marketingChannelSelect").addEventListener("change",e=>{selectedChannel=Number(e.target.value);renderMarketing()});
 ["units","revenue","gross"].forEach(k=>document.getElementById(k).addEventListener("input",e=>{current()[k]=Math.max(0,num(e.target.value));save();renderEntryTotals();renderDashboard();renderReport()}));
 document.getElementById("logistics").addEventListener("input",e=>{state.logistics=Math.max(0,num(e.target.value));save();render()});
 document.getElementById("loan").addEventListener("input",e=>{state.loan=Math.max(0,num(e.target.value));save();render()});
